@@ -91,7 +91,7 @@ jobs:
                   NODE_AUTH_TOKEN: ${{ github.token }}
                   JEST_JUNIT_OUTPUT_DIR: ./test-results
                   JEST_JUNIT_OUTPUT_NAME: junit.xml
-              run: ${{ inputs.runtime == 'bun' && 'bun run test' || 'npm run test' }}
+              run: ${{ inputs.runtime == 'bun' && 'bun --bun run test' || 'npm run test' }}
 
             - name: Upload coverage to Codecov
               if: inputs.codecov-slug != ''

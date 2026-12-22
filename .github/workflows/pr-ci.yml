@@ -123,7 +123,7 @@ jobs:
             - name: Run unit tests with coverage
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: ${{ inputs.runtime == 'bun' && 'bun run test' || 'npm run test' }}
+              run: ${{ inputs.runtime == 'bun' && 'bun --bun run test' || 'npm run test' }}
 
             - name: Generate coverage report
               if: inputs.coverage-comment

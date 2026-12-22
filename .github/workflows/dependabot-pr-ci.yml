@@ -126,7 +126,7 @@ jobs:
             - name: Run unit tests
               env:
                   NODE_AUTH_TOKEN: ${{ github.token }}
-              run: ${{ inputs.runtime == 'bun' && 'bun run test' || 'npm run test' }}
+              run: ${{ inputs.runtime == 'bun' && 'bun --bun run test' || 'npm run test' }}
 
             - name: Build local Docker image
               if: inputs.build-docker
