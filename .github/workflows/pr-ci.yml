@@ -41,7 +41,7 @@ on:
                 type: boolean
                 default: false
             ssh-deploy:
-                description: 'Whether to SSH into the dev host and (re)start the per-branch service.'
+                description: 'Whether to SSH into the dev host and (re)start the per-branch service. Stops the other branches'' services first.'
                 type: boolean
                 default: false
             docker-image-name:
@@ -189,21 +189,18 @@ jobs:
               if: inputs.ssh-deploy
               uses: appleboy/ssh-action@v1.2.5
               env:
+                  SERVICE_PREFIX: ${{ inputs.service-name-prefix }}
                   BRANCH_NAME: ${{ github.head_ref }}
-                  SERVICE: ${{ inputs.service-name-prefix }}@${{ github.head_ref }}
               with:
                   host: ${{ secrets.SSH_HOST }}
                   username: ${{ secrets.SSH_USERNAME }}
                   key: ${{ secrets.SSH_KEY }}
-                  envs: BRANCH_NAME,SERVICE
+                  envs: SERVICE_PREFIX,BRANCH_NAME
                   script: |
-                      if systemctl is-active --quiet "$SERVICE"; then
-                          echo "Service '$SERVICE' is running. Restarting..."
-                          sudo systemctl restart "$SERVICE"
-                      else
-                          echo "Service '$SERVICE' not running. Starting..."
-                          sudo systemctl start "$SERVICE"
-                      fi
+                      set -e
+                      # Dev services of a bot share one Discord token, so two running at once both reply.
+                      sudo systemctl stop "$SERVICE_PREFIX@*"
+                      sudo systemctl start "$SERVICE_PREFIX@$BRANCH_NAME"
 
             - name: Post coverage and image comment
               if: inputs.coverage-comment && inputs.build-docker
@@ -214,7 +211,7 @@ jobs:
                       **BongBot Development Build** :rocket:
 
                       A new Docker image has been pushed for this pull request.
-                      The dev container will run for 1 hour after the build. Re-run this workflow to start it again.
+                      The dev container will run for 1 hour after the build, or until a newer build of this bot replaces it. Re-run this workflow to start it again.
 
                       - **Image:** `${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.docker-image-name }}`
                       - **Tag:** `pr-${{ github.event.pull_request.number }}`
