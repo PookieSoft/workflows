@@ -48,21 +48,10 @@ on:
                 description: 'GitHub Actions environment.'
                 type: string
                 default: 'Prod'
-            ssh-deploy:
-                description: 'Whether to SSH into the dev host and (re)start the per-branch service.'
-                type: boolean
-                default: false
-            service-name:
-                description: 'systemd unit name for ssh-deploy. Required when ssh-deploy is true.'
-                type: string
-                default: ''
         secrets:
             DOCKERHUB_USERNAME: { required: false }
             DOCKERHUB_TOKEN:    { required: false }
             CODECOV_TOKEN:      { required: false }
-            SSH_HOST:           { required: false }
-            SSH_USERNAME:       { required: false }
-            SSH_KEY:            { required: false }
         outputs:
             new_tag:
                 description: 'The new version tag created by this release.'
@@ -269,22 +258,3 @@ jobs:
                       ${{ github.event.head_commit.message }}
                   draft: false
                   prerelease: false
-
-            - name: SSH and (re)start service
-              if: success() && inputs.ssh-deploy
-              uses: appleboy/ssh-action@v1.2.5
-              env:
-                  SERVICE: ${{ inputs.service-name }}
-              with:
-                  host: ${{ secrets.SSH_HOST }}
-                  username: ${{ secrets.SSH_USERNAME }}
-                  key: ${{ secrets.SSH_KEY }}
-                  envs: SERVICE
-                  script: |
-                      if systemctl is-active --quiet "$SERVICE"; then
-                          echo "Service '$SERVICE' is running. Restarting..."
-                          sudo systemctl restart "$SERVICE"
-                      else
-                          echo "Service '$SERVICE' not running. Starting..."
-                          sudo systemctl start "$SERVICE"
-                      fi
