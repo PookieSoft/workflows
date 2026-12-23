@@ -44,6 +44,10 @@ on:
                 description: 'Whether to SSH into the dev host and (re)start the per-branch service. Stops the other branches'' services first.'
                 type: boolean
                 default: false
+            smoke-test-env:
+                description: 'Extra settings for the smoke test, one NAME=value per line. Shown in the logs, so never put secrets here.'
+                type: string
+                default: ''
             docker-image-name:
                 description: 'Docker image name (without tag) used for build-docker / smoke-test. e.g. bongbot-quote-develop.'
                 type: string
@@ -155,11 +159,13 @@ jobs:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   PR_NUMBER: ${{ github.event.pull_request.number }}
                   IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/${{ inputs.docker-image-name }}
+                  SMOKE_TEST_ENV: ${{ inputs.smoke-test-env }}
               run: |
                   cat <<EOF > .env.test
                   DISCORD_API_KEY=${{ secrets.DISCORD_API_KEY }}
                   DISCORD_CHANNEL_ID=${{ secrets.DISCORD_CHANNEL_ID }}
                   EOF
+                  printf '%s\n' "$SMOKE_TEST_ENV" >> .env.test
 
                   docker run -d \
                       --name smoke-test \
