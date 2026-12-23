@@ -50,6 +50,10 @@ on:
                 description: 'Whether to smoke-test the built Docker container. Requires build-docker.'
                 type: boolean
                 default: false
+            smoke-test-env:
+                description: 'Extra settings for the smoke test, one NAME=value per line. Shown in the logs, so never put secrets here.'
+                type: string
+                default: ''
             docker-image-name:
                 description: 'Local Docker image tag prefix (e.g. bongbot-quote-dependabot-test).'
                 type: string
@@ -145,11 +149,13 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   PR_NUMBER: ${{ github.event.pull_request.number }}
                   IMAGE: ${{ inputs.docker-image-name }}
+                  SMOKE_TEST_ENV: ${{ inputs.smoke-test-env }}
               run: |
                   cat <<EOF > .env.test
                   DISCORD_API_KEY=${{ secrets.DISCORD_API_KEY }}
                   DISCORD_CHANNEL_ID=${{ secrets.DISCORD_CHANNEL_ID }}
                   EOF
+                  printf '%s\n' "$SMOKE_TEST_ENV" >> .env.test
 
                   docker run -d \
                       --name dep-smoke-test \
