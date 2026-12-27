@@ -1,0 +1,42 @@
+name: Test setup-runtime
+
+on:
+    pull_request:
+        paths:
+            - .github/actions/setup-runtime/**
+            - .github/workflows/test-setup-runtime.yml
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { name: node from Dockerfile, runtime: node, from: 'node:26-slim AS builder', expected: '^v26\.' }
+                    - { name: exact node from Dockerfile, runtime: node, from: 'node:22.12.0', expected: '^v22\.12\.0$' }
+                    - { name: bun from Dockerfile, runtime: bun, from: 'oven/bun:1.2 AS builder', expected: '^1\.2\.' }
+                    - { name: newest bun 1, runtime: bun, from: 'oven/bun:1', expected: '^1\.([4-9]|[1-9][0-9]+)\.' }
+                    - { name: input before Dockerfile, runtime: node, from: 'node:26', node-version: '22', expected: '^v22\.' }
+                    - { name: short bun input, runtime: bun, from: 'oven/bun:1.2', bun-version: '1', expected: '^1\.([4-9]|[1-9][0-9]+)\.' }
+                    - { name: node when the image is bun, runtime: node, from: 'oven/bun:1', expected: '^v(2[6-9]|[3-9][0-9])\.' }
+                    - { name: no Dockerfile, runtime: node, expected: '^v(2[6-9]|[3-9][0-9])\.' }
+        name: ${{ matrix.name }}
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Write the Dockerfile
+              if: matrix.from
+              run: echo "FROM ${{ matrix.from }}" > Dockerfile
+
+            - uses: ./.github/actions/setup-runtime
+              with:
+                  runtime: ${{ matrix.runtime }}
+                  node-version: ${{ matrix.node-version }}
+                  bun-version: ${{ matrix.bun-version }}
+
+            - name: Check the version
+              run: ${{ matrix.runtime }} --version | tee /dev/stderr | grep -E '${{ matrix.expected }}'

@@ -34,7 +34,7 @@ uses: PookieSoft/workflows/.github/workflows/<workflow>.yml@<sha>
 | Action | Purpose | Inputs |
 |---|---|---|
 | [`coverage-comment`](.github/actions/coverage-comment/action.yml) | Build a markdown coverage report from `coverage/coverage-summary.json` and emit it as a step output | none |
-| [`setup-runtime`](.github/actions/setup-runtime/action.yml) | Install and configure either bun or node based on a runtime input | `runtime` |
+| [`setup-runtime`](.github/actions/setup-runtime/action.yml) | Install bun or node. The version comes from the `FROM node:` or `FROM oven/bun:` line in the repo's Dockerfile, unless `node-version` or `bun-version` is given. Without either it is the latest release | `runtime` |
 | [`install-deps`](.github/actions/install-deps/action.yml) | Install project dependencies via `bun install --frozen-lockfile` or `npm ci` | `runtime` |
 
 ## How callers use it
