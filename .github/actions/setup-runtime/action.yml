@@ -6,7 +6,7 @@ inputs:
         description: 'Which runtime to set up: "bun" or "node".'
         required: true
     node-version:
-        description: 'Node.js version (when runtime=node). Defaults to the Dockerfile version, then 24.'
+        description: 'Node.js version (when runtime=node). Defaults to the Dockerfile version, then latest.'
         required: false
     bun-version:
         description: 'Bun version (when runtime=bun). Defaults to the Dockerfile version, then latest.'
@@ -28,14 +28,14 @@ runs:
               BUN_VERSION: ${{ inputs.bun-version }}
           run: |
               case "$RUNTIME" in
-                  node) version=$NODE_VERSION image=node default=24 ;;
-                  bun) version=$BUN_VERSION image=oven/bun default=latest ;;
+                  node) version=$NODE_VERSION image=node ;;
+                  bun) version=$BUN_VERSION image=oven/bun ;;
                   *) echo "::error::Unknown runtime '$RUNTIME'. Expected 'bun' or 'node'."; exit 1 ;;
               esac
               if [ -z "$version" ] && [ -f Dockerfile ]; then
                   version=$(sed -nE "s|^FROM (--platform=[^ ]+ )?$image:([0-9.]+).*|\2|p" Dockerfile | head -n 1)
               fi
-              echo "version=${version:-$default}" | tee -a "$GITHUB_OUTPUT"
+              echo "version=${version:-latest}" | tee -a "$GITHUB_OUTPUT"
 
         - name: Setup Bun
           if: inputs.runtime == 'bun'
